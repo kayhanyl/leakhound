@@ -163,10 +163,19 @@ _RULES: list[Detector] = [
         id="openai-key",
         description="OpenAI API key",
         severity="high",
-        regex=re.compile(r"\b(sk-(?:proj-)?[A-Za-z0-9_-]{20,})\b"),
+        regex=re.compile(r"\b(sk-(?!ant-)(?:proj-)?[A-Za-z0-9_-]{20,})\b"),
         secret_group=1,
         provider="OpenAI",
         rotate_url="https://platform.openai.com/api-keys",
+    ),
+    Detector(
+        id="anthropic-api-key",
+        description="Anthropic API key",
+        severity="critical",
+        regex=re.compile(r"\b(sk-ant-[A-Za-z0-9_-]{20,})\b"),
+        secret_group=1,
+        provider="Anthropic",
+        rotate_url="https://console.anthropic.com/settings/keys",
     ),
     Detector(
         id="private-key-block",
@@ -200,7 +209,7 @@ _GENERIC_ASSIGN = re.compile(
         access[_-]?key | client[_-]?secret | auth[_-]?token | private[_-]?key
     )
     \b \s* [:=] \s*
-    ['"]([^'"\n]{12,120})['"]
+    ['"]((?!sk-ant-[A-Za-z0-9_-]{20,})[^'"\n]{12,120})['"]
     """
 )
 

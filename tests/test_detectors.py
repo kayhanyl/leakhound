@@ -33,6 +33,8 @@ STRIPE = "sk_live_" + ("9zX2qW" * 4)[:24]
 GOOGLE = "AIza" + ("A1b2C3d4E5" * 4)[:35]
 SLACK = "xoxb-123456789012-aB3dE5fG7hJ9"
 OPENAI = "sk-" + ("aB3dE5" * 4)[:24]
+ANTHROPIC = "sk-ant-api03-" + ("aB3dE5fG7hJ9kL2mN4pQ6rS8tU1vW3xY5z" * 2)
+ANTHROPIC_ADMIN = "sk-ant-admin01-" + ("aB3dE5fG7hJ9kL2mN4pQ6rS8tU1vW3xY5z" * 2)
 JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.aB3dE5fG7hJ9kL1mN2pQ"
 PEM = "-----BEGIN RSA PRIVATE KEY-----"
 
@@ -48,6 +50,8 @@ PEM = "-----BEGIN RSA PRIVATE KEY-----"
         ("google-api-key", GOOGLE),
         ("slack-token", SLACK),
         ("openai-key", OPENAI),
+        ("anthropic-api-key", ANTHROPIC),
+        ("anthropic-api-key", ANTHROPIC_ADMIN),
         ("jwt", JWT),
         ("private-key-block", PEM),
     ],
@@ -60,7 +64,9 @@ def test_detector_matches_its_secret(detector_id, sample):
 
 def test_scanner_finds_each_provider_secret():
     scanner = Scanner(Config())
-    text = "\n".join([GHP, AWS, STRIPE, GOOGLE, SLACK, OPENAI, DISCORD, PEM])
+    text = "\n".join(
+        [GHP, AWS, STRIPE, GOOGLE, SLACK, OPENAI, f'token = "{ANTHROPIC}"', DISCORD, PEM]
+    )
     findings = scanner.scan_text("app.py", text)
     ids = {f.detector_id for f in findings}
     for expected in {
@@ -70,10 +76,17 @@ def test_scanner_finds_each_provider_secret():
         "google-api-key",
         "slack-token",
         "openai-key",
+        "anthropic-api-key",
         "discord-bot-token",
         "private-key-block",
     }:
         assert expected in ids, f"missing {expected}: got {ids}"
+
+
+def test_anthropic_assignment_is_reported_only_by_anthropic_detector():
+    scanner = Scanner(Config())
+    findings = scanner.scan_text("app.py", f'token = "{ANTHROPIC}"')
+    assert {finding.detector_id for finding in findings} == {"anthropic-api-key"}
 
 
 def test_placeholders_are_ignored():

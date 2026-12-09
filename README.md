@@ -95,6 +95,7 @@ High-confidence, provider-specific rules (tuned for precision):
 | AWS access key ID | high |
 | Google API key | high |
 | Slack token | high |
+| Anthropic API key | critical |
 | OpenAI API key | high |
 | JSON Web Token | medium |
 | Generic high-entropy assignment | medium |
