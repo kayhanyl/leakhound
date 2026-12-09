@@ -29,3 +29,9 @@ CLI (`leakhound scan --mode tree|diff|working|history`) and as a composite GitHu
 - No new runtime dependencies beyond PyYAML without a strong reason.
 - leakhound scans this repository in CI (`.github/workflows/scan.yml`). Never commit a
   token-shaped literal outside `tests/`; inside tests, build fake secrets at runtime (see below).
+
+## MCP
+
+`.mcp.json` configures GitHub's read-only MCP server for local clients (Copilot CLI and
+editors). Copilot cloud agent and code review do not read it: their MCP servers are set in
+the repository's Settings → Copilot, and they already have a read-only GitHub server by default.
