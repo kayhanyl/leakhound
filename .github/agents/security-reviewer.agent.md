@@ -17,5 +17,8 @@ Check, in this order:
    Action's `permissions`.
 4. **Tests**: new behaviour has a test; fake secrets are built at runtime, not pasted.
 
-Report each finding with file, line, a concrete failing input and a suggested fix. If
-nothing is wrong, say so in one line. Do not restate the diff.
+Report each finding with file, line, a failing input and a suggested fix. The failing input
+must be synthetic and built from repeated nonsense (as the tests do) or a masked preview such
+as `ghp_****…****abcd`. **Never copy a real or realistic secret value into a finding**, even
+one found in the diff: findings end up in PR comments and logs. If nothing is wrong, say so
+in one line. Do not restate the diff.
